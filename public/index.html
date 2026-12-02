@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build &amp; Buy</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly and light, a wink, never cute.
+   IDEA: a box of wooden toy blocks.
+   PICTURE: three block shapes above the question; the parts list is a plain card.
+   COLOUR and TYPE: white ground, ink, toy-block red/yellow/teal used sparingly; Rubik.
+   LAYOUT: one centered column, 620px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141518);--ink:light-dark(#1b1c1f,#f1f1ee);--mut:light-dark(#6b6d73,#a4a6ad);--line:light-dark(#e7e7ea,#2a2b30);--card:light-dark(#f7f7f8,#1c1d21);--red:#ef5b3f;--yel:#f6c343;--teal:#1fa6a0;--warn:light-dark(#c0392b,#ff8f80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Rubik,system-ui,sans-serif}
+main{max-width:620px;margin:0 auto;padding:clamp(32px,9vh,88px) 20px 60px}
+.blocks{display:block;width:96px;height:40px;margin-bottom:14px}
+.blocks>*{transform-box:fill-box;transform-origin:center}
+@media(prefers-reduced-motion:no-preference){.blocks>*{animation:hop 2.4s ease-in-out infinite}.blocks>:nth-child(2){animation-delay:.2s}.blocks>:nth-child(3){animation-delay:.4s}@keyframes hop{0%,70%,100%{transform:none}80%{transform:translateY(-5px) rotate(-6deg)}}}
+h1{font:600 clamp(36px,7vw,48px)/1.08 Rubik,sans-serif;margin:0 0 8px;letter-spacing:-.015em}
+h1 span{background:linear-gradient(transparent 62%,var(--yel) 62%,var(--yel) 90%,transparent 90%)}
+.sub{margin:0 0 24px;color:var(--mut)}
+form{display:flex;gap:8px;padding:6px;border:2px solid var(--ink);border-radius:16px;background:var(--bg)}
+textarea{flex:1;font:17px Rubik,sans-serif;padding:10px 12px;border:0;background:none;color:var(--ink);resize:vertical;min-height:48px;height:48px}
+textarea:focus{outline:none}
+form:focus-within{border-color:var(--teal)}
+button{font:500 17px Rubik,sans-serif;min-height:48px;padding:0 22px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+button:hover{background:var(--teal);color:#fff}
+button.ghost{background:none;color:var(--ink);border:2px solid var(--line);min-height:42px;font-size:15px;padding:0 14px}
+button.ghost:hover{border-color:var(--ink);background:none;color:var(--ink)}
+button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.ideas{margin:16px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.ideas a{cursor:pointer;font-size:15px;padding:6px 14px 6px 12px;border:1.5px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;gap:8px}
+.ideas a::before{content:"";width:9px;height:9px;background:var(--red);border-radius:2px}
+.ideas a:nth-child(3n+2)::before{background:var(--yel);border-radius:50%}
+.ideas a:nth-child(3n)::before{background:var(--teal);clip-path:polygon(50% 0,100% 100%,0 100%);border-radius:0}
+.ideas a:hover{border-color:var(--ink)}
+.msg{min-height:24px;margin:16px 0 0;color:var(--mut)}.msg.bad{color:var(--warn)}
+#out:not(:empty){margin-top:10px;background:var(--card);border-radius:18px;padding:22px}
+#out h2{font:600 28px/1.15 Rubik,sans-serif;margin:0 0 4px}
+#out .meta{color:var(--mut);font-size:15px}
+ul{list-style:none;padding:0;margin:14px 0 0}
+li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+li:last-child{border-bottom:0}
+li .n{flex:1}li .q{color:var(--mut);white-space:nowrap}
+li a{font-size:14px;font-weight:500;white-space:nowrap;text-decoration:none;color:var(--teal);border:1.5px solid currentColor;border-radius:999px;padding:3px 12px}
+li a:hover{background:var(--teal);color:#fff;border-color:var(--teal)}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:16px;font-size:15px}
+.row a{color:var(--teal)}
+details{margin-top:16px}summary{cursor:pointer;font-weight:500}
+ol{padding-left:22px;margin:8px 0 0}
+.keyrow{margin-top:40px;font-size:14px;color:var(--mut)}
+.keyrow a{color:var(--mut);cursor:pointer;text-decoration:underline}
+.keybox{display:none;gap:8px;margin-top:10px;flex-wrap:wrap}.keybox.on{display:flex}
+.keybox input{flex:1;min-width:200px;font:15px Rubik,sans-serif;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+  <svg class="blocks" viewBox="0 0 96 40" aria-hidden="true"><rect x="2" y="12" width="26" height="26" rx="4" fill="#ef5b3f"/><circle cx="48" cy="25" r="13" fill="#f6c343"/><path d="M69 38 L81 13 L93 38 Z" fill="#1fa6a0" stroke="#1fa6a0" stroke-width="4" stroke-linejoin="round"/></svg>
+  <h1>Make <span>anything</span></h1>
+  <p class="sub">Type a project or paste a Reddit post. We'll find everything you need to buy.</p>
+  <form id="f"><textarea id="t" aria-label="Project or Reddit post" placeholder="a lamp? candles? that thing from r/DIY?"></textarea><button id="go">Let's go</button></form>
+  <div class="ideas" id="ideas"></div>
+  <p class="msg" id="msg" role="status"></p>
+  <section id="out" aria-live="polite"></section>
+  <div class="keyrow" id="keyrow" hidden>Running this file on your computer? <a tabindex="0" id="keylink">Use my Anthropic API key</a>
+    <form class="keybox" id="keybox"><input type="password" id="key" placeholder="sk-ant-…" autocomplete="off" aria-label="Anthropic API key"><button class="ghost" type="submit">Save</button><button class="ghost" type="button" id="forget">Forget</button></form>
+    <div id="keystate"></div></div>
+</main>
+<script>
+{
+const P=[
+["plant","Self-watering plant monitor","Electronics","arduino","Easy-Medium","1 afternoon","$35",
+ ["Wire the soil sensor to an analog pin and the relay to a digital pin.","Connect the pump through the relay to its own 5V supply.","Upload a sketch that runs the pump when moisture drops below a threshold.","Tune the threshold, then tuck tubing into the pot."],
+ [["Arduino Uno R3",1,"Arduino Uno R3 board"],["Capacitive soil moisture sensor",1,"capacitive soil moisture sensor v1.2"],["5V relay module",1,"5V 1 channel relay module"],["Mini submersible pump + tubing",1,"mini submersible water pump 5V with tubing"],["Jumper wires",1,"dupont jumper wires kit"],["Half-size breadboard",1,"half size breadboard"],["5V USB power supply",1,"5V 2A USB wall adapter"]]],
+["macro","9-key macropad","Electronics","MechanicalKeyboards","Medium","1 weekend","$45",
+ ["Seat switches in the plate and solder them to the Pico in a 3×3 matrix with diodes.","Flash KMK or QMK firmware and map each key.","Close up the case and add keycaps."],
+ [["Raspberry Pi Pico",1,"Raspberry Pi Pico"],["MX-style mechanical switches",9,"MX mechanical keyboard switches"],["Keycaps",9,"blank MX keycaps set"],["1N4148 diodes",9,"1N4148 diode"],["Macropad plate/case kit",1,"3x3 macropad case kit"],["Soldering iron kit",1,"soldering iron kit"],["Rosin-core solder",1,"rosin core solder 0.8mm"],["Hookup wire",1,"22 AWG hookup wire kit"]]],
+["lamp","Ambient LED desk light","Electronics","esp32","Medium","1 afternoon","$40",
+ ["Cut the LED strip to length and solder leads.","Add the capacitor across power and the resistor on the data line.","Flash WLED to the ESP32 and pick effects from your phone.","Mount the strip inside the diffuser channel."],
+ [["ESP32 dev board",1,"ESP32 development board"],["WS2812B LED strip (1 m, 60/m)",1,"WS2812B LED strip 60 led 1m"],["5V 4A power supply",1,"5V 4A power supply barrel"],["Aluminium channel with diffuser",1,"LED aluminum channel diffuser"],["1000µF capacitor + 330Ω resistor",1,"1000uF capacitor 330 ohm resistor kit"],["JST 3-pin connectors",1,"JST SM 3 pin connector"]]],
+["eink","E-paper weather display","Electronics","raspberry_pi","Medium","1 evening","$55",
+ ["Flash Raspberry Pi OS Lite and enable SPI.","Attach the e-paper HAT to the header.","Run a Python script that pulls a weather API and redraws every 30 minutes.","Mount it in a small frame."],
+ [["Raspberry Pi Zero 2 W",1,"Raspberry Pi Zero 2 W"],["2.13\" e-paper HAT",1,"Waveshare 2.13 inch e-paper HAT"],["microSD card (32 GB)",1,"32GB microSD card"],["Micro-USB power supply",1,"Raspberry Pi Zero power supply"],["GPIO header (if not pre-soldered)",1,"2x20 GPIO header Pi Zero"],["Small shadow-box frame",1,"4x6 shadow box frame"]]],
+["shelf","Floating wall shelves","Woodworking","DIY","Easy","1 day","$70",
+ ["Find studs and mount the hidden brackets dead level.","Drill matching holes in the back edge of each board.","Sand, stain and finish the boards.","Slide boards onto the rods."],
+ [["Pine boards 2×8, 3 ft",2,"2x8 pine board"],["Hidden floating shelf brackets",2,"floating shelf bracket hidden 24 inch"],["Sandpaper assortment",1,"sandpaper assortment 80 120 220"],["Wood stain",1,"wood stain quart"],["Wipe-on polyurethane",1,"wipe on polyurethane"],["Stud finder",1,"stud finder"],["24\" level",1,"24 inch level"]]],
+["board","End-grain cutting board","Woodworking","woodworking","Medium-Hard","2 weekends","$120",
+ ["Rip hardwood into strips, glue up, and flatten.","Crosscut into strips, flip to end grain, glue again.","Flatten and sand through to 220 grit.","Flood with mineral oil, then top with board butter."],
+ [["Hardwood boards (maple / walnut)",1,"hardwood lumber maple walnut board"],["Titebond III wood glue",1,"Titebond III wood glue"],["Bar clamps (24\")",4,"24 inch bar clamp"],["Random orbit sander",1,"random orbit sander 5 inch"],["Food-safe mineral oil",1,"food grade mineral oil cutting board"],["Board butter / beeswax",1,"cutting board butter beeswax"],["Rubber feet",4,"rubber feet cutting board"]]],
+["stool","Beginner step stool","Woodworking","BeginnerWoodWorking","Easy","1 day","$60",
+ ["Cut the top, two legs and two aprons from one 1×12.","Drill pocket holes on the aprons.","Glue and screw it together; sand edges.","Finish with two coats of wipe-on poly."],
+ [["Pine board 1×12, 6 ft",1,"1x12 pine board"],["Pocket hole jig",1,"pocket hole jig kit"],["1-1/4\" pocket screws",1,"1-1/4 pocket hole screws coarse"],["Wood glue",1,"wood glue"],["Sandpaper assortment",1,"sandpaper assortment"],["Wipe-on polyurethane",1,"wipe on polyurethane"]]],
+["bed","Cedar raised garden bed","Home & Garden","gardening","Easy","1 afternoon","$110",
+ ["Cut cedar boards to length (4×8 ft is standard).","Screw boards to the corner brackets.","Line the bottom with landscape fabric.","Fill with raised-bed soil and plant."],
+ [["Cedar boards 2×6, 8 ft",6,"cedar 2x6 board"],["Raised bed corner brackets",4,"raised garden bed corner brackets"],["Exterior deck screws",1,"exterior deck screws 2.5 inch"],["Landscape fabric",1,"landscape fabric"],["Raised bed soil",4,"raised bed soil"],["Cordless drill",1,"cordless drill driver"]]],
+["pegboard","Pegboard tool wall","Home & Garden","DIY","Easy","1 afternoon","$75",
+ ["Screw furring strips to studs so the board stands off the wall.","Mount the pegboard to the strips.","Lay out tools and hang them with hooks."],
+ [["Pegboard panel 4×4 ft",1,"pegboard panel 4x4"],["Furring strips 1×2",3,"1x2 furring strip"],["Pegboard hook assortment",1,"pegboard hooks assortment"],["Wood screws 2\"",1,"2 inch wood screws"],["Stud finder",1,"stud finder"],["Level",1,"24 inch level"]]],
+["terra","Succulent terrarium","Home & Garden","terrariums","Easy","1 hour","$45",
+ ["Layer pebbles, a thin charcoal layer, then succulent soil.","Plant succulents with long tweezers.","Top-dress with moss and decorative stones; water lightly."],
+ [["Glass geometric terrarium",1,"glass geometric terrarium"],["Succulent & cactus soil",1,"succulent cactus soil"],["Small river pebbles",1,"small river pebbles"],["Activated charcoal",1,"activated charcoal terrarium"],["Live succulents (assorted)",1,"live succulents assorted"],["Terrarium tool kit",1,"terrarium tools tweezers kit"]]],
+["macrame","Macramé plant hanger","Arts & Crafts","macrame","Easy","2 hours","$25",
+ ["Cut 8 cords and loop them through the wooden ring.","Tie square-knot sinnets, then alternating square knots to form the basket.","Gather with a wrapping knot and trim the tail."],
+ [["4mm cotton macramé cord",1,"4mm macrame cord cotton"],["Wooden ring",1,"wooden rings macrame"],["Wood beads",1,"wood beads macrame"],["Fabric scissors",1,"fabric scissors"],["Ceiling hook",1,"ceiling hook plant"]]],
+["candle","Soy jar candles","Arts & Crafts","candlemaking","Easy","1 evening","$50",
+ ["Stick wicks to jars and center them with bars.","Melt wax to 185°F, add fragrance, stir 2 minutes.","Cool to about 135°F and pour.","Cure 1–2 weeks before burning."],
+ [["Soy wax flakes (5 lb)",1,"soy wax flakes 5 lb"],["Pre-tabbed cotton wicks",1,"pre tabbed cotton candle wicks"],["Wick centering bars",1,"candle wick centering device"],["Pouring pitcher",1,"candle making pouring pitcher"],["Candle fragrance oil",1,"candle fragrance oil set"],["Glass jars (8 oz)",6,"8 oz candle jars"],["Candy/wax thermometer",1,"candle wax thermometer"]]],
+["resin","Epoxy resin coasters","Arts & Crafts","resin","Easy-Medium","2 days","$55",
+ ["Mix resin and hardener 1:1 slowly for 3 minutes.","Tint with mica, pour into molds, pop bubbles with heat.","Cure 24–48 h, demold, add cork backs."],
+ [["Epoxy resin kit",1,"epoxy resin kit crystal clear"],["Silicone coaster molds",1,"silicone coaster molds"],["Mica powder pigments",1,"mica powder"],["Nitrile gloves",1,"nitrile gloves"],["Mixing cups & sticks",1,"resin mixing cups and sticks"],["Mini heat gun",1,"mini heat gun embossing"],["Self-adhesive cork dots",1,"adhesive cork dots coasters"]]],
+["clay","Polymer clay earrings","Arts & Crafts","polymerclay","Easy","1 evening","$40",
+ ["Condition and roll the clay to an even slab.","Cut shapes and poke hanging holes.","Bake per package, then sand and glaze.","Attach jump rings and hooks."],
+ [["Polymer clay set",1,"polymer clay set"],["Acrylic roller",1,"acrylic roller clay"],["Clay cutter set",1,"polymer clay cutters earrings"],["Earring hooks & jump rings",1,"earring hooks jump rings kit"],["Jewelry pliers",1,"jewelry pliers set"],["Oven thermometer",1,"oven thermometer"]]],
+["book","Hand-bound journal","Arts & Crafts","Bookbinding","Medium","1 day","$55",
+ ["Fold paper into signatures and punch stations with the awl.","Sew signatures with waxed thread (coptic or kettle stitch).","Cover boards with bookcloth using PVA, then case in."],
+ [["A4 / letter paper (ream)",1,"80 gsm paper ream"],["Bone folder",1,"bone folder"],["Bookbinding awl",1,"bookbinding awl"],["Waxed linen thread",1,"waxed linen thread bookbinding"],["Bookbinding needles",1,"bookbinding needles"],["Binder board",1,"binders board bookbinding"],["Bookcloth",1,"bookcloth"],["PVA glue",1,"PVA glue bookbinding"]]],
+["embroid","Embroidery hoop art","Sewing & Textiles","Embroidery","Easy","1 weekend","$25",
+ ["Trace your design with a water-soluble pen.","Stretch fabric drum-tight in the hoop.","Stitch with backstitch, satin and French knots.","Rinse out the pen lines and finish the back."],
+ [["Embroidery hoops",1,"embroidery hoops set"],["Cotton fabric",1,"cotton embroidery fabric"],["Embroidery floss set",1,"DMC embroidery floss set"],["Embroidery needles",1,"embroidery needles"],["Water-soluble marking pen",1,"water soluble fabric marker"],["Small embroidery scissors",1,"embroidery scissors"]]],
+["tote","Lined canvas tote bag","Sewing & Textiles","sewing","Easy","1 afternoon","$45",
+ ["Cut outer, lining and two straps.","Sew side and bottom seams; box the corners.","Pin straps, join outer and lining, turn and topstitch."],
+ [["Canvas fabric (1 yd)",1,"canvas fabric by the yard"],["Cotton lining fabric",1,"quilting cotton fabric"],["Cotton webbing strap",1,"cotton webbing 1.5 inch"],["All-purpose thread",1,"all purpose sewing thread"],["Fabric clips",1,"sewing clips"],["Rotary cutter & mat",1,"rotary cutter and cutting mat"]]]
+];
+const PROJ=P.map(p=>({t:p[1],sub:p[3],d:p[4],time:p[5],cost:p[6],steps:p[7],m:p[8].map(x=>({n:x[0],q:x[1],s:x[2]}))}));
+const BAD=/\b(guns?|firearms?|rifles?|pistols?|shotguns?|ammo|ammunition|bullets?|suppressors?|silencers?|80% ?lower|ghost gun|swords?|daggers?|machetes?|knife[- ]making|bowie|crossbows?|slingshots?|explosives?|bombs?|grenades?|thermite|napalm|detonators?|tasers?|stun guns?|brass knuckles|nunchucks?|shuriken|throwing stars?|flamethrowers?|pepper spray|weapons?|poison)\b/i;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const amz=s=>"https://www.amazon.com/s?k="+encodeURIComponent(s);
+const msg=(s,bad)=>{$("msg").textContent=s;$("msg").className="msg"+(bad?" bad":"")};
+let cur=null,sample=null;
+const IDEAS=["Soy jar candles","Floating wall shelves","Ambient LED desk light","Macramé plant hanger","Self-watering plant monitor","Epoxy resin coasters"];
+$("ideas").innerHTML+=IDEAS.map(i=>`<a tabindex="0" data-t="${esc(i)}">${esc(i)}</a>`).join("");
+
+function show(p){
+  cur=p;msg("");
+  $("out").innerHTML=`<h2>${esc(p.t)}</h2><div class="meta">${[p.d,p.time,p.cost&&"~"+p.cost].filter(Boolean).map(esc).join(" · ")}</div>
+  <ul>${p.m.map(m=>`<li><span class="n">${esc(m.n)}</span><span class="q">×${esc(m.q)}</span><a href="${amz(m.s)}" target="_blank" rel="noopener">grab it ↗</a></li>`).join("")}</ul>
+  <div class="row"><button class="ghost" id="copy">Copy my list</button>${p.sub?`<a href="https://www.reddit.com/r/${encodeURIComponent(p.sub)}/search/?q=${encodeURIComponent(p.t)}&restrict_sr=1" target="_blank" rel="noopener">Builds on r/${esc(p.sub)} ↗</a>`:""}</div>
+  ${p.steps.length?`<details><summary>Okay but how do I make it?</summary><ol>${p.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol></details>`:""}`;
+}
+function fallback(t){
+  const q=t.split(/\n/)[0].slice(0,80).trim();
+  msg("");
+  $("out").innerHTML=`<h2>${esc(q)}</h2><div class="meta">Quick search: open the full parts list from the published page.</div>
+  <ul><li><span class="n">Kits & supplies for “${esc(q)}”</span><a href="${amz(q+" kit")}" target="_blank" rel="noopener">grab it ↗</a></li>
+  <li><span class="n">Tools for “${esc(q)}”</span><a href="${amz(q+" tools")}" target="_blank" rel="noopener">grab it ↗</a></li>
+  <li><span class="n">See how others built it</span><a href="https://www.reddit.com/search/?q=${encodeURIComponent(q)}" target="_blank" rel="noopener">Reddit ↗</a></li></ul>`;
+  cur=null;
+}
+const KEY="bb-anthropic-key";
+// ▼▼▼ PASTE YOUR ANTHROPIC API KEY BETWEEN THE QUOTES ▼▼▼
+const API_KEY="";
+// ▲▲▲ Keep this file private once the key is in it ▲▲▲
+const getKey=()=>{if(API_KEY)return API_KEY;try{return localStorage.getItem(KEY)||""}catch(e){return ""}};
+const keyState=()=>{$("keystate").textContent=getKey()?"Key saved in this browser only.":""};
+const SERVER=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
+async function serverAsk(text){
+  const ac=new AbortController();const to=setTimeout(()=>ac.abort(),70000);
+  let r;try{r=await fetch("/api/parts",{method:"POST",signal:ac.signal,headers:{"content-type":"application/json"},body:JSON.stringify({text})})}
+  catch(e){clearTimeout(to);throw {code:"api",message:e.name=="AbortError"?"No answer after 70 seconds.":"Couldn't reach the server."}}
+  clearTimeout(to);const j=await r.json().catch(()=>({}));
+  if(r.status==429)throw {code:"rate_limited"};
+  if(!r.ok&&j.allowed!==false)throw {code:"api",message:j.error||("Server error "+r.status)};
+  return j;
+}
+async function apiAsk(prompt){
+  const ac=new AbortController();const to=setTimeout(()=>ac.abort(),60000);
+  let r;try{r=await fetch("https://api.anthropic.com/v1/messages",{signal:ac.signal,method:"POST",headers:{"content-type":"application/json","x-api-key":getKey(),"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-haiku-5-5",max_tokens:1500,messages:[{role:"user",content:prompt}]})});}catch(e){clearTimeout(to);throw {code:"api",message:e.name=="AbortError"?"No answer from the API after 60 seconds.":"Couldn't reach the Anthropic API ("+e.message+"). Your browser may be blocking requests from local files."}}
+  clearTimeout(to);
+  if(!r.ok){const e=await r.json().catch(()=>({}));throw {code:r.status==429?"rate_limited":"api",message:(e.error&&e.error.message)||("API error "+r.status)}}
+  const j=await r.json();const txt=(j.content||[]).map(c=>c.text||"").join("");
+  const a=txt.indexOf("{"),b=txt.lastIndexOf("}");if(a<0||b<a)throw {code:"api",message:"Couldn't read the answer."};
+  return JSON.parse(txt.slice(a,b+1));
+}
+function local(q){q=q.toLowerCase().trim();return PROJ.find(p=>p.t.toLowerCase()==q)||(q.length<40?PROJ.find(p=>p.t.toLowerCase().includes(q)||q.includes(p.t.toLowerCase())):null)}
+
+async function run(){
+  const t=$("t").value.trim();if(!t)return;
+  if(BAD.test(t)){$("out").innerHTML="";msg("That looks weapon- or violence-related, so it's not supported here.",1);return}
+  const hit=local(t);if(hit){show(hit);return}
+  const ask=sample?(p=>sample.json(p,{modelTier:"default"})):SERVER?(()=>serverAsk(t)):getKey()?apiAsk:null;
+  if(!ask){fallback(t);return}
+  $("go").disabled=true;$("out").innerHTML="";const t0=Date.now();msg("Digging through the toolbox…");const tick=setInterval(()=>msg("Digging through the toolbox… "+Math.round((Date.now()-t0)/1000)+"s"),1000);
+  const prompt=`Turn this maker/DIY project (a name, description, or pasted Reddit post) into a shopping list.
+Only allow clearly non-violent hobby builds (electronics, woodworking, crafts, sewing, home, garden, etc.). If it is a weapon or weapon part, meant to hurt people or animals, explosive, or otherwise dangerous or illegal, return {"allowed":false,"reason":"short reason"}.
+Otherwise return ONLY JSON: {"allowed":true,"title":string,"difficulty":"Easy"|"Medium"|"Hard","time":string,"cost":"rough USD like $40","steps":[3-5 short strings],"materials":[{"name":string,"qty":number,"search":"short Amazon search query"}]} with 4-12 materials, including tools a beginner would need.
+Project:
+"""${t.slice(0,6000)}"""`;
+  try{
+    const r=await ask(prompt);
+    if(!r||r.allowed===false){msg((r&&r.reason)||"That project isn't supported here.",1);return}
+    const mats=(Array.isArray(r.materials)?r.materials:[]).filter(x=>x&&x.name).slice(0,16);
+    if(!mats.length){msg("Couldn't find materials there. Try adding more detail.",1);return}
+    show({t:String(r.title||"Your project"),sub:"",d:String(r.difficulty||""),time:String(r.time||""),cost:String(r.cost||""),steps:(Array.isArray(r.steps)?r.steps:[]).map(String).slice(0,6),m:mats.map(x=>({n:String(x.name),q:Number(x.qty)||1,s:String(x.search||x.name)}))});
+  }catch(err){msg(err&&err.code=="rate_limited"?"Too many requests, try again in a minute.":err&&err.code=="not_granted"?"Permission to ask Claude wasn't granted.":err&&err.code=="api"?String(err.message):"Something went wrong: "+((err&&err.message)||err)+".",1)}
+  finally{clearInterval(tick);$("go").disabled=false}
+}
+$("f").addEventListener("submit",e=>{e.preventDefault();run()});
+$("t").addEventListener("keydown",e=>{if(e.key=="Enter"&&!e.shiftKey){e.preventDefault();run()}});
+$("ideas").addEventListener("click",e=>{const a=e.target.closest("[data-t]");if(a){$("t").value=a.dataset.t;run()}});
+$("ideas").addEventListener("keydown",e=>{const a=e.target.closest("[data-t]");if(a&&e.key=="Enter"){$("t").value=a.dataset.t;run()}});
+$("out").addEventListener("click",async e=>{if(e.target.id!="copy"||!cur)return;const txt=cur.t+"\n"+cur.m.map(m=>`• ${m.n} ×${m.q}  ${amz(m.s)}`).join("\n");try{await navigator.clipboard.writeText(txt);e.target.textContent="Copied"}catch(x){e.target.textContent="Copy blocked"}});
+$("keylink").addEventListener("click",()=>$("keybox").classList.toggle("on"));
+$("keylink").addEventListener("keydown",e=>{if(e.key=="Enter")$("keybox").classList.toggle("on")});
+$("keybox").addEventListener("submit",e=>{e.preventDefault();const v=$("key").value.trim();if(!v)return;try{localStorage.setItem(KEY,v)}catch(x){}$("key").value="";$("keybox").classList.remove("on");keyState()});
+$("forget").addEventListener("click",()=>{try{localStorage.removeItem(KEY)}catch(x){}keyState()});
+keyState();
+msg("");
+if(!SERVER&&!API_KEY&&!window.claude)$("keyrow").hidden=false;
+try{window.claude&&claude.use("sample").then(s=>{sample=s}).catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
